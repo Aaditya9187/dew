@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="logo.jpg" type="image/x-icon">
+    <title>DEW - Admin Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body>
+    <!-- Login Page (Visible by default) -->
+    <div id="login-page" class="login-container">
+        <div class="login-form">
+            <div class="login-logo">
+                <h1>DEW</h1>
+                <span>Dharmaesh Engineering Works</span>
+            </div>
+            <h2>Admin Login</h2>
+            <form id="login-form">
+                <input type="text" placeholder="Username" required>
+                <input type="password" placeholder="Password" required>
+                <button type="submit">Login</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Dashboard (Hidden by default) -->
+    <div id="dashboard" class="dashboard-container" style="display: none;">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2><span class="logo">DEW</span></h2>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="#" class="active" id="dashboard-link"><i class="fas fa-tachometer-alt"></i>
+                        <span>Dashboard</span></a></li>
+                <li><a href="#" id="workers-link"><i class="fas fa-users"></i> <span>Worker Management</span></a></li>
+                <li><a href="#" id="attendance-link"><i class="fas fa-calendar-check"></i> <span>Attendance</span></a>
+                </li>
+                <li><a href="#" id="salary-link"><i class="fas fa-calculator"></i> <span>Salary Calculation</span></a>
+                </li>
+                <li><a href="#" id="reports-link"><i class="fas fa-chart-bar"></i> <span>Reports</span></a></li>
+                <li><a href="#" id="settings-link"><i class="fas fa-cog"></i> <span>Settings</span></a></li>
+                <li><a href="#" id="logout-link"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Dashboard Header -->
+            <header class="header">
+                <h2 id="page-title">Dashboard Overview</h2>
+                <div class="user-profile">
+                    <img src="logo.jpg" alt="Admin profile picture">
+                    <div class="user-info">
+                        <strong>Admin</strong>
+                        <small>Super Admin</small>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Overview Widgets -->
+            <section id="dashboard-content">
+                <div class="widgets-container">
+                    <div class="widget">
+                        <div class="widget-header">
+                            <span class="widget-title">Total Workers</span>
+                            <div class="widget-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                        </div>
+                        <div class="widget-value" id="total-workers"></div>
+                        <span class="widget-change up">+4 this month</span>
+                    </div>
+                    <div class="widget">
+                        <div class="widget-header">
+                            <span class="widget-title">Today's Attendance</span>
+                            <div class="widget-icon">
+                                <i class="fas fa-user-check"></i>
+                            </div>
+                        </div>
+                        <div class="widget-value" id="today-attendance">0/0</div>
+                        <span class="widget-change down" id="attendance-absent-status">0 absent</span>
+                    </div>
+                    <div class="widget">
+                        <div class="widget-header">
+                            <span class="widget-title">Overtime (Month)</span>
+                            <div class="widget-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                        </div>
+                        <div class="widget-value" id="total-overtime">143 hrs</div>
+                        <span class="widget-change up">+18 hrs last week</span>
+                    </div>
+                    <div class="widget">
+                        <div class="widget-header">
+                            <span class="widget-title">Estimated Salary</span>
+                            <div class="widget-icon">
+                                <i class="fas fa-rupee-sign"></i>
+                            </div>
+                        </div>
+                        <div class="widget-value" id="estimated-salary">₹2,85,000</div>
+                        <span class="widget-change up">+₹12,000 from last month</span>
+                    </div>
+                </div>
+
+                <!-- Recent Activity Section -->
+                <div class="data-table-container">
+                    <div class="table-header">
+                        <div class="table-title">Recent Activity</div>
+                        <div class="table-actions">
+                            <button class="btn btn-secondary" onclick="toggleActivityView()">View All</button>
+                        </div>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Activity</th>
+                                <th>User</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recent-activity-body">
+                            <!-- This will be populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="modal" id="activity-details-modal" style="display: none;">
+                    <div class="modal-content">
+                        <span class="modal-close" onclick="closeActivityModal()">&times;</span>
+                        <h3>Activity Details</h3>
+                        <p><strong>Date & Time:</strong> <span id="detail-date"></span></p>
+                        <p><strong>User:</strong> <span id="detail-user"></span></p>
+                        <p><strong>Description:</strong> <span id="detail-activity"></span></p>
+                        <p><strong>Related Worker ID:</strong> <span id="detail-related"></span></p>
+                    </div>
+                </div>
+
+
+                <!-- Charts Section -->
+                <div class="charts-container">
+                    <div class="chart-card">
+                        <h3 class="chart-title">Attendance Trend</h3>
+                        <div class="chart-placeholder">
+                            Attendance Chart Will Appear Here
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <h3 class="chart-title">Overtime Distribution</h3>
+                        <div class="chart-placeholder">
+                            Overtime Chart Will Appear Here
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Worker Management Section (Hidden by default) -->
+            <section id="workers-content" style="display: none;">
+                <div class="data-table-container">
+                    <div class="table-header">
+                        <div class="table-title">Worker Management</div>
+                        <div class="table-actions">
+                            <button class="btn btn-primary" id="add-worker-btn">Add New Worker</button>
+                            <input type="text" class="form-control" placeholder="Search workers..."
+                                style="width: 200px;">
+                        </div>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Role</th>
+                                <th>Joining Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>DEW001</td>
+                                <td>Rajesh Kumar</td>
+                                <td>Machine Operator</td>
+                                <td>15/03/2018</td>
+                                <td><span class="status-badge status-active">Active</span></td>
+                                <td><span class="action-buttons">
+                                        <button class="action-btn edit-btn"><i class="fas fa-edit"></i></button>
+                                        <button class="action-btn delete-btn"
+                                            onclick="confirmDeleteWorker('${worker.id}')"><i
+                                                class="fas fa-trash"></i></button>
+                                    </span></td>
+                            </tr>
+                            <tr>
+                                <td>DEW002</td>
+                                <td>Vijay Singh</td>
+                                <td>Quality Checker</td>
+                                <td>22/07/2019</td>
+                                <td><span class="status-badge status-active">Active</span></td>
+                                <td><span class="action-buttons">
+                                        <button class="action-btn edit-btn"><i class="fas fa-edit"></i></button>
+                                        <button class="action-btn delete-btn"
+                                            onclick="confirmDeleteWorker('${worker.id}')"><i
+                                                class="fas fa-trash"></i></button>
+                                    </span></td>
+                            </tr>
+                            <tr>
+                                <td>DEW003</td>
+                                <td>Sunil Patel</td>
+                                <td>Supervisor</td>
+                                <td>05/01/2015</td>
+                                <td><span class="status-badge status-active">Active</span></td>
+                                <td><span class="action-buttons">
+                                        <button class="action-btn edit-btn"><i class="fas fa-edit"></i></button>
+                                        <button class="action-btn delete-btn"><i class="fas fa-trash"></i></button>
+                                    </span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Attendance Management Section (Hidden by default) -->
+            <section id="attendance-content" style="display: none;">
+                <div class="data-table-container">
+                    <div class="table-header">
+                        <div class="table-title">Attendance Records</div>
+                        <div class="table-actions">
+                            <button class="btn btn-primary" id="mark-attendance-btn">Mark Attendance</button>
+                            <div>
+                                <input type="date" class="form-control">
+                            </div>
+                        </div>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Worker Name</th>
+                                <th>Status</th>
+                                <th>Overtime</th>
+                                <th>Marked By</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>10/03/2024</td>
+                                <td>Rajesh Kumar</td>
+                                <td><span class="status-badge status-active">Present</span></td>
+                                <td>2 hours</td>
+                                <td>Admin</td>
+                                <td><span class="action-buttons">
+                                        <button class="action-btn edit-btn"><i class="fas fa-edit"></i></button>
+                                    </span></td>
+                            </tr>
+                            <tr>
+                                <td>10/03/2024</td>
+                                <td>Vijay Singh</td>
+                                <td><span class="status-badge status-inactive">Absent</span></td>
+                                <td>0 hours</td>
+                                <td>Admin</td>
+                                <td><span class="action-buttons">
+                                        <button class="action-btn edit-btn"><i class="fas fa-edit"></i></button>
+                                    </span></td>
+                            </tr>
+                            <tr>
+                                <td>10/03/2024</td>
+                                <td>Sunil Patel</td>
+                                <td><span class="status-badge status-active">Present</span></td>
+                                <td>1 hour</td>
+                                <td>Admin</td>
+                                <td><span class="action-buttons">
+                                        <button class="action-btn edit-btn"><i class="fas fa-edit"></i></button>
+                                    </span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Salary Calculation Section (Hidden by default) -->
+
+            <!-- Reports Section (Hidden by default) -->
+            <section id="reports-content" style="display: none;">
+                <div class="data-table-container">
+                    <div class="table-header">
+                        <div class="table-title">Reports Dashboard</div>
+                    </div>
+                    <div class="chart-placeholder" style="height: 400px;">
+                        Comprehensive reports and analytics would display here
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings Section (Hidden by default) -->
+            <section id="settings-content" style="display: none;">
+                <div class="form-container">
+                    <h3 class="chart-title">System Settings</h3>
+                    <form>
+                        <div class="form-group">
+                            <label class="form-label">Company Name</label>
+                            <input type="text" class="form-control" value="Dharmesh Engineering Works">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Timezone</label>
+                            <select class="form-control">
+                                <option>Asia/Kolkata</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-primary">Save Settings</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+            <section id="salary-content" style="display: none;">
+                <div class="data-table-container">
+                    <div class="table-header">
+                        <div class="table-title">Salary Calculation</div>
+                        <div class="table-actions">
+                            <button class="btn btn-primary">Calculate All</button>
+                            <button class="btn btn-secondary">Export PDF</button>
+                        </div>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Worker ID</th>
+                                <th>Name</th>
+                                <th>Present Days</th>
+                                <th>Basic Wage</th>
+                                <th>Overtime Hours</th>
+                                <th>OT Amount</th>
+                                <th>Total Salary</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>DEW001</td>
+                                <td>Rajesh Kumar</td>
+                                <td>25</td>
+                                <td>₹10,000</td>
+                                <td>12</td>
+                                <td>₹1,200</td>
+                                <td>₹11,200</td>
+                                <td><span class="action-buttons">
+                                        <button class="action-btn edit-btn"><i class="fas fa-rupee-sign"></i></button>
+                                        <button class="action-btn edit-btn"><i class="fas fa-file-pdf"></i></button>
+                                    </span></td>
+                            </tr>
+                            <tr>
+                                <td>DEW002</td>
+                                <td>Vijay Singh</td>
+                                <td>22</td>
+                                <td>₹9,000</td>
+                                <td>8</td>
+                                <td>₹800</td>
+                                <td>₹9,800</td>
+                                <td><span class="action-buttons">
+                                        <button class="action-btn edit-btn"><i class="fas fa-rupee-sign"></i></button>
+                                        <button class="action-btn edit-btn"><i class="fas fa-file-pdf"></i></button>
+                                    </span></td>
+                            </tr>
+                            <tr>
+                                <td>DEW003</td>
+                                <td>Sunil Patel</td>
+                                <td>26</td>
+                                <td>₹15,000</td>
+                                <td>15</td>
+                                <td>₹1,500</td>
+                                <td>₹16,500</td>
+                                <td><span class="action-buttons">
+                                        <button class="action-btn edit-btn"><i class="fas fa-rupee-sign"></i></button>
+                                        <button class="action-btn edit-btn"><i class="fas fa-file-pdf"></i></button>
+                                    </span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Footer -->
+            <footer class="footer">
+                <div class="footer-content">
+                    <div class="footer-about">
+                        <div class="footer-logo">DEW</div>
+                        <p>Dharmesh Engineering Works has been manufacturing precision <br>
+                            brass parts since 1993 with a commitment to quality and <br>
+                            customer satisfaction.</p>
+                    </div>
+                    <div class="footer-contact">
+                        <h3>Contact Us</h3>
+                        <div class="contact-item">
+                            <i class="fas fa-phone"></i>
+                            <div>
+                                <strong>Dharmesh:</strong> +91 9825245720<br>
+                                <strong>Rupesh:</strong> +91 9898387203
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <i class="fas fa-envelope"></i>
+                            <div>dharmeshenggworks@gmail.com</div>
+                        </div>
+                        <div class="contact-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <div>Plot No. 65, GIDC, Phase-2, Dared, Jamnagar</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer-bottom">
+                    <p>© 2025 Dharmesh Engineering Works. All rights reserved.</p>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Add Worker Modal -->
+    <div class="modal" id="add-worker-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Add New Worker</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <form id="worker-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Worker ID</label>
+                        <input type="text" class="form-control" placeholder="DEWXXX" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Role</label>
+                        <select class="form-control" required>
+                            <option value="">Select Role</option>
+                            <option value="machine-operator">Machine Operator</option>
+                            <option value="quality-checker">Quality Checker</option>
+                            <option value="supervisor">Supervisor</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Joining Date</label>
+                        <input type="date" class="form-control" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Daily Salary</label>
+                        <input type="number" class="form-control" placeholder="₹" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Overtime Rate</label>
+                        <input type="number" class="form-control" placeholder="₹ per hour" required>
+                    </div>
+                </div>
+                <div class="form-group" style="margin-top: 1rem;">
+                    <button type="submit" class="btn btn-primary">Save Worker</button>
+                    <button type="button" class="btn btn-secondary modal-close">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Mark Attendance Modal -->
+    <div class="modal" id="attendance-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Mark Attendance</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <form id="attendance-form">
+                <div class="form-group">
+                    <label class="form-label">Date</label>
+                    <input type="date" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Worker</label>
+                    <select class="form-control" required>
+                        <option value="">Select Worker</option>
+                        <option value="DEW001">Rajesh Kumar</option>
+                        <option value="DEW002">Vijay Singh</option>
+                        <option value="DEW003">Sunil Patel</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Status</label>
+                        <select class="form-control" required>
+                            <option value="">Select Status</option>
+                            <option value="present">Present</option>
+                            <option value="absent">Absent</option>
+                            <option value="half-day">Half Day</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Overtime Hours</label>
+                        <input type="number" class="form-control" min="0" max="8" step="0.5" placeholder="0">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Remarks (Optional)</label>
+                    <textarea class="form-control" rows="3"></textarea>
+                </div>
+                <div class="form-group" style="margin-top: 1rem;">
+                    <button type="submit" class="btn btn-primary">Save Attendance</button>
+                    <button type="button" class="btn btn-secondary modal-close">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>
